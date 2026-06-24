@@ -1,70 +1,223 @@
-# Getting Started with Create React App
+# 💬 Flare Chat — Real-Time Firebase Chat App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A full-stack real-time chat application built with **React** and **Firebase**.
 
-## Available Scripts
+---
 
-In the project directory, you can run:
+## ✨ Features
 
-### `npm start`
+| Feature                       | Technology                           |
+| ----------------------------- | ------------------------------------ |
+| Email/Password Authentication | Firebase Auth                        |
+| Real-time messaging           | Firestore `onSnapshot`               |
+| Image sharing (up to 5 MB)    | Firebase Storage                     |
+| Online / Offline status       | Firestore user document              |
+| Direct messages between users | Firestore `/chats/{chatId}/messages` |
+| Responsive sidebar + chat UI  | Custom CSS (no component library)    |
+| Route protection              | React Router v6 + Context API        |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+---
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## 📁 Folder Structure
 
-### `npm test`
+```
+firebase-chat-app/
+├── public/
+│   └── index.html              # HTML shell
+├── src/
+│   ├── firebase/
+│   │   └── config.js           # ⚠️  Firebase project config (edit this)
+│   ├── context/
+│   │   └── AuthContext.js      # Global auth state via React Context
+│   ├── hooks/
+│   │   ├── useFirebaseAuth.js  # signUp / logIn / logOut + status
+│   │   ├── useMessages.js      # Real-time messages + image upload
+│   │   └── useUsers.js         # Real-time user list + online status
+│   ├── utils/
+│   │   └── helpers.js          # Formatting, validation utilities
+│   ├── styles/
+│   │   ├── global.css          # Auth pages + base styles
+│   │   └── chat.css            # Chat layout + components
+│   ├── components/
+│   │   ├── Auth/
+│   │   │   ├── Login.jsx
+│   │   │   └── Signup.jsx
+│   │   ├── Layout/
+│   │   │   └── ProtectedRoute.jsx
+│   │   └── Chat/
+│   │       ├── Avatar.jsx
+│   │       ├── ChatPage.jsx    # Top-level chat page
+│   │       ├── ChatPanel.jsx   # Header + MessageList + MessageInput
+│   │       ├── MessageInput.jsx
+│   │       ├── MessageItem.jsx
+│   │       ├── MessageList.jsx
+│   │       └── UserList.jsx
+│   ├── App.js                  # Routes
+│   └── index.js                # ReactDOM entry
+├── firestore.rules             # Firestore security rules
+├── storage.rules               # Storage security rules
+└── package.json
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## 🚀 Setup Guide (Step by Step)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Step 1 — Clone & Install
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```bash
+# Navigate into the project folder
+cd firebase-chat-app
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+# Install all dependencies
+npm install
+```
 
-### `npm run eject`
+---
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Step 2 — Create a Firebase Project
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+1. Go to [https://console.firebase.google.com/](https://console.firebase.google.com/)
+2. Click **"Add project"** → give it a name → continue through the wizard
+3. In the project dashboard, click the **`</>`** (Web) icon to register a web app
+4. Copy the `firebaseConfig` object shown
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+---
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+### Step 3 — Configure Firebase in the App
 
-## Learn More
+Open `src/firebase/config.js` and **replace** the placeholder values:
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```js
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_APP_ID",
+};
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+---
 
-### Code Splitting
+### Step 4 — Enable Firebase Services
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+In the Firebase Console, enable these three services:
 
-### Analyzing the Bundle Size
+#### 🔐 Authentication
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+- Go to **Authentication → Sign-in method**
+- Enable **Email/Password** provider → Save
 
-### Making a Progressive Web App
+#### 🗄️ Firestore Database
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- Go to **Firestore Database → Create database**
+- Choose **"Start in test mode"** (we'll add rules later)
+- Select a region → Done
 
-### Advanced Configuration
+#### 📦 Storage
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+- Go to **Storage → Get started**
+- Choose **"Start in test mode"** → Next → Done
 
-### Deployment
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Step 5 — Deploy Security Rules (Recommended)
 
-### `npm run build` fails to minify
+**Option A — Firebase Console (easier)**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Firestore rules:
+
+- Go to **Firestore → Rules** tab → paste contents of `firestore.rules` → Publish
+
+Storage rules:
+
+- Go to **Storage → Rules** tab → paste contents of `storage.rules` → Publish
+
+**Option B — Firebase CLI**
+
+```bash
+npm install -g firebase-tools
+firebase login
+firebase init        # select Firestore + Storage
+firebase deploy --only firestore:rules,storage:rules
+```
+
+---
+
+### Step 6 — Run the App
+
+```bash
+npm start
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## 🧪 Testing the App
+
+1. Open the app in **two separate browser windows** (or use Incognito for the second)
+2. **Sign up** with two different email addresses
+3. In each window, click the other user in the sidebar
+4. Start typing — messages appear **instantly** in both windows
+5. Click the 🖼️ image icon to send an image — watch the progress bar fill
+6. Close one window — the user's status switches to **Offline** in the other
+
+---
+
+## 🗄️ Firestore Data Structure
+
+```
+/users/{uid}
+  - uid: string
+  - email: string
+  - displayName: string
+  - photoURL: string | null
+  - online: boolean
+  - lastSeen: Timestamp
+  - createdAt: Timestamp
+
+/chats/{uid1_uid2}/messages/{messageId}
+  - type: "text" | "image"
+  - text?: string
+  - imageURL?: string
+  - senderId: string
+  - senderName: string
+  - createdAt: Timestamp
+```
+
+> `chatId` is always `[uid1, uid2].sort().join("_")` — guaranteeing both
+> users map to the same document regardless of who initiated the chat.
+
+---
+
+## 🛠️ Extending the App
+
+| Feature               | How to add                                               |
+| --------------------- | -------------------------------------------------------- |
+| Group chats           | Create `/groups/{groupId}` collection with members array |
+| Read receipts         | Add `readBy: []` array to each message document          |
+| Push notifications    | Firebase Cloud Messaging (FCM)                           |
+| User profile pictures | Upload to Storage, update `photoURL` in Firestore        |
+| Message reactions     | Add `reactions: {}` map to message documents             |
+| Typing indicators     | Write/delete a `typing/{uid}` document while user types  |
+
+---
+
+## 📦 Dependencies
+
+```
+react               ^18.2.0
+react-dom           ^18.2.0
+react-router-dom    ^6.22.0
+firebase            ^10.8.0
+uuid                ^9.0.0
+```
+
+---
+
+## 📄 License
+
+MIT — free to use, modify, and distribute.
